@@ -2,6 +2,7 @@ package dev.rafael.ecommerce.basketservice.controller;
 
 import dev.rafael.ecommerce.basketservice.controller.request.BasketRequest;
 import dev.rafael.ecommerce.basketservice.controller.request.PaymentRequest;
+import dev.rafael.ecommerce.basketservice.docs.BasketControllerDoc;
 import dev.rafael.ecommerce.basketservice.entity.Basket;
 import dev.rafael.ecommerce.basketservice.service.BasketService;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +15,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/basket")
 @RequiredArgsConstructor
-public class BasketController {
+public class BasketController implements BasketControllerDoc {
 
 	private final BasketService basketService;
 
