@@ -23,6 +23,10 @@ public class BasketService {
 	private final BasketRepository basketRepository;
 	private final ProductService productService;
 
+	public List<Basket> getAll(){
+		return basketRepository.findAll();
+	}
+
 	public Basket getById(String id) {
 		return basketRepository.findById(id)
 				.orElseThrow(() -> new DataNotFoundException("Basket not found"));

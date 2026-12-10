@@ -9,12 +9,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/basket")
 @RequiredArgsConstructor
 public class BasketController {
 
 	private final BasketService basketService;
+
+	@GetMapping
+	public ResponseEntity<List<Basket>> getAllBasket(){
+		return ResponseEntity.ok(basketService.getAll());
+	}
 
 	@GetMapping("/{id}")
 	public ResponseEntity<Basket> getById(@PathVariable String id) {
