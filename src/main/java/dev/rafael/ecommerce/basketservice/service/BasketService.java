@@ -75,7 +75,7 @@ public class BasketService {
 	private @NonNull List<Product> getProducts(BasketRequest request) {
 		List<Product> products = new ArrayList<>();
 		request.products().forEach(productRequest -> {
-			FakeStoreProductResponse fakeStoreProductResponse = productService.getProductById(productRequest.id());
+			FakeStoreProductResponse fakeStoreProductResponse = productService.getById(productRequest.id());
 			products.add(Product.builder()
 					.id(fakeStoreProductResponse.id())
 					.title(fakeStoreProductResponse.title())
