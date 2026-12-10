@@ -12,8 +12,8 @@ import java.util.List;
 public interface FakeStoreClient {
 
 	@GetMapping("/products")
-	List<FakeStoreProductResponse> getAllProducts();
+	List<FakeStoreProductResponse> getAll();
 
 	@GetMapping("/products/{id}")
-	FakeStoreProductResponse getProductById(@PathVariable("id") Long id);
+	FakeStoreProductResponse getById(@PathVariable("id") Long id);
 }
