@@ -6,8 +6,11 @@ import dev.rafael.ecommerce.basketservice.controller.request.PaymentRequest;
 import dev.rafael.ecommerce.basketservice.entity.Basket;
 import dev.rafael.ecommerce.basketservice.entity.Product;
 import dev.rafael.ecommerce.basketservice.entity.Status;
+import dev.rafael.ecommerce.basketservice.exceptions.BusinessException;
+import dev.rafael.ecommerce.basketservice.exceptions.DataNotFoundException;
 import dev.rafael.ecommerce.basketservice.repository.BasketRepository;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -22,28 +25,16 @@ public class BasketService {
 
 	public Basket getById(String id) {
 		return basketRepository.findById(id)
-				.orElseThrow(() -> new IllegalArgumentException("Basket Not Found"));
+				.orElseThrow(() -> new DataNotFoundException("Basket not found"));
 	}
 
 	public Basket create(BasketRequest request){
-
 		basketRepository.findByClientAndStatus(request.clientId(), Status.OPEN)
 			.ifPresent(basket -> {
-				throw new RuntimeException("Basket already exists");
+				throw new BusinessException("Basket already exists");
 			});
 
-		List<Product> products = new ArrayList<>();
-
-		request.products().forEach(productRequest -> {
-			FakeStoreProductResponse fakeStoreProductResponse = productService.getProductById(productRequest.id());
-
-			products.add(Product.builder()
-					.id(fakeStoreProductResponse.id())
-					.title(fakeStoreProductResponse.title())
-					.price(fakeStoreProductResponse.price())
-					.quantity(productRequest.quantity())
-					.build());
-		});
+		List<Product> products = getProducts(request);
 
 		Basket basket = Basket.builder()
 				.client(request.clientId())
@@ -58,17 +49,9 @@ public class BasketService {
 
 	public Basket update (String id, BasketRequest request){
 		Basket savedBasket = getById(id);
-		List<Product> products = new ArrayList<>();
 
-		request.products().forEach(productRequest -> {
-			FakeStoreProductResponse fakeStoreProductResponse = productService.getProductById(productRequest.id());
-			products.add(Product.builder()
-					.id(fakeStoreProductResponse.id())
-					.title(fakeStoreProductResponse.title())
-					.price(fakeStoreProductResponse.price())
-					.quantity(productRequest.quantity())
-					.build());
-		});
+		List<Product> products = getProducts(request);
+
 		savedBasket.setProducts(products);
 		savedBasket.calculateTotalPrice();
 		return basketRepository.save(savedBasket);
@@ -85,4 +68,17 @@ public class BasketService {
 		basketRepository.deleteById(id);
 	}
 
+	private @NonNull List<Product> getProducts(BasketRequest request) {
+		List<Product> products = new ArrayList<>();
+		request.products().forEach(productRequest -> {
+			FakeStoreProductResponse fakeStoreProductResponse = productService.getProductById(productRequest.id());
+			products.add(Product.builder()
+					.id(fakeStoreProductResponse.id())
+					.title(fakeStoreProductResponse.title())
+					.price(fakeStoreProductResponse.price())
+					.quantity(productRequest.quantity())
+					.build());
+		});
+		return products;
+	}
 }
